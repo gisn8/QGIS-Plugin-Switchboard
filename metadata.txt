@@ -1,0 +1,16 @@
+[general]
+name=Plugin Switchboard
+qgisMinimumVersion=3.34
+qgisMaximumVersion=4.99
+description=A simple dockable panel that lists installed Python plugins with checkboxes to enable/disable (load/unload) them and persist the setting.
+about=Plugin Switchboard provides a quick checklist of installed Python plugins so you can toggle them on/off without opening the Plugin Manager. Changes apply immediately and are saved for the next session.
+version=1.0.0
+author=N. Saylor + ChatGPT
+email=
+tracker=
+repository=
+homepage=
+category=Plugins
+icon=icon.svg
+experimental=False
+deprecated=False
