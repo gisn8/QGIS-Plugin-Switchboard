@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from qgis.PyQt.QtCore import Qt, QSize
+from qgis.PyQt.QtCore import Qt, QSize, QTimer
 from qgis.PyQt.QtWidgets import QAction
 from qgis.PyQt.QtGui import QIcon
 from qgis.utils import iface
@@ -24,6 +24,31 @@ class PluginSwitchboard:
         # Create the dock (but don't show until toggled)
         self.dock = PluginSwitchboardDock(self.iface, plugin_id="PluginSwitchboard")
         self.dock.visibilityChanged.connect(self._dockVisibilityChanged)
+
+        from qgis.PyQt.QtCore import QTimer  # at top of file too
+
+        # Inner definiton intentional
+        def _refresh_later():
+            # Kick one refresh at end of event loop, then another a moment later
+            QTimer.singleShot(0, self.dock.refreshPlugins)
+            QTimer.singleShot(600, self.dock.refreshPlugins)
+
+        # Try multiple lifecycle hooks; each may or may not exist depending on version
+        try:
+            self.iface.initializationCompleted.connect(_refresh_later)
+        except Exception:
+            pass
+        try:
+            self.iface.projectRead.connect(lambda _p=None: _refresh_later())
+        except Exception:
+            pass
+        try:
+            self.iface.newProjectCreated.connect(lambda _p=None: _refresh_later())
+        except Exception:
+            pass
+
+        # Also do a delayed pass at first open (covers no-project scenarios)
+        QTimer.singleShot(600, self.dock.refreshPlugins)
 
     def toggleDock(self, checked):
         if not self.dock:
